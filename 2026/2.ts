@@ -30,7 +30,7 @@ function zip() {
 
 type Colour = "r" | "o" | "y" | "g" | "b" | "v";
 
-const distance: Record<Colour, Record<Colour, number>> = {
+const distanceMatrix: Record<Colour, Record<Colour, number>> = {
   r: { r: 6, o: 1, y: 2, g: 3, b: 4, v: 5 },
   o: { r: 5, o: 6, y: 1, g: 2, b: 3, v: 4 },
   y: { r: 4, o: 5, y: 6, g: 1, b: 2, v: 3 },
@@ -41,9 +41,28 @@ const distance: Record<Colour, Record<Colour, number>> = {
 
 const colours: Array<Colour> = Array.from("r" + data.trim());
 
-console.log(
+const distanceForProgram = (colours: Array<Colour>) =>
   zip(colours, colours.slice(1)).reduce(
-    (acc: number, [from, to]) => acc + distance[from][to],
+    (acc: number, [from, to]) => acc + distanceMatrix[from][to],
     0,
-  ),
-);
+  );
+console.log(distanceForProgram(colours));
+
+// Part 2
+// Relies on the fact that the solution is just all the red first until they're exhausted, then all the violet, etc.
+// So just sort by that.
+
+const desiredOrder: Record<Colour, number> = {
+  r: 0,
+  v: 1,
+  b: 2,
+  g: 3,
+  y: 4,
+  o: 5,
+};
+
+const compareColours = (a: Colour, b: Colour): number => {
+  return desiredOrder[a] - desiredOrder[b];
+};
+
+console.log(distanceForProgram(colours.sort(compareColours)));
